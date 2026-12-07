@@ -1,0 +1,13 @@
+{
+  "name": "Analog Interface",
+  "slug": "analog-interface",
+  "identifier": "jp.lyratech.analoginterface",
+  "version": "0.1.0",
+  "copyright": "© 2026 pseudoyu",
+  "license": "MIT",
+  "out": "build",
+  "macos": {
+    "minimumSystemVersion": "13.0",
+    "infoPlist": { "LSUIElement": true }
+  }
+}

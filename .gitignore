@@ -1,0 +1,5 @@
+build/
+dist/
+*.key
+mygo-update.key
+.DS_Store

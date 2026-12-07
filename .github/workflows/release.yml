@@ -1,0 +1,34 @@
+name: Release
+
+# A tag builds the Mac app and keeps the disk image as this run's artifact. Nothing is uploaded to a release yet:
+# that waits for the Developer ID and the update key (RELEASING.md).
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: The tag and mygo.json agree
+        if: github.ref_type == 'tag'
+        run: |
+          want="v$(plutil -extract version raw mygo.json)"
+          [ "$GITHUB_REF_NAME" = "$want" ] || { echo "tag $GITHUB_REF_NAME, mygo.json says $want"; exit 1; }
+      - run: go test ./...
+      - name: Build
+        run: go run github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.4 build -platform darwin/universal
+      - uses: actions/upload-artifact@v4
+        with:
+          name: analog-interface-macos
+          path: build/darwin-universal/*.dmg
+          if-no-files-found: error
