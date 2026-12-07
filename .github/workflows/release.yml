@@ -13,7 +13,8 @@ permissions:
 
 jobs:
   macos:
-    runs-on: macos-latest
+    # Intel: GitHub twice left the Apple silicon job unassigned (2026-12-08); the build is universal either way
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
