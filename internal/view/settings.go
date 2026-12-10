@@ -2,6 +2,7 @@ package view
 
 import (
 	"fmt"
+	"strings"
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -17,6 +18,14 @@ const (
 
 // Sections are the settings window's pages, down its side.
 var Sections = []string{"MACHINE", "LINE 4", "SOUND", "LOOK", "KEYS", "VISITOR", "UPDATES"}
+
+// pages are the Sections, and on the phone PUSH after them.
+func (m *Model) pages() []string {
+	if !m.Phone {
+		return Sections
+	}
+	return append(Sections[:len(Sections):len(Sections)], "PUSH")
+}
 
 // LookFor is the look the settings ask for: LIVE follows the Mac.
 func LookFor(set Settings, systemDark bool) look.Look {
@@ -41,13 +50,15 @@ func (m *Model) SettingsView(close func()) func() {
 		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(m.color(func(l look.Look) s.Color { return l.Face }))).Children(func() {
 			m.titleBar("▣ ANALOG INTERFACE — SETTINGS")
 			ui.Row().Style(s.Grow(1), s.Padding(6), s.Gap(6), s.Align(s.Stretch)).Children(func() {
-				m.side()
+				m.side(close)
 				ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Padding(14, 16), s.Gap(10),
 					s.Background(m.color(func(l look.Look) s.Color { return l.Surface })),
 					s.Shadow(func() s.BoxShadow { return s.BoxShadow{X: 1, Y: 1, Color: m.Look.Get().EdgeK, Inset: true} }),
 				).Children(func() {
 					ui.Dynamic(func() {
-						switch Sections[m.Section.Get()] {
+						switch m.pages()[m.Section.Get()] {
+						case "PUSH":
+							m.pushPage()
 						case "MACHINE":
 							m.machinePage()
 						case "LINE 4":
@@ -70,13 +81,14 @@ func (m *Model) SettingsView(close func()) func() {
 	}
 }
 
-// side is the list of pages; the one open is the current row, so it takes the yellow frame.
-func (m *Model) side() {
+// side is the list of pages; the one open is the current row, so it takes the yellow frame. On the phone a key under
+// them goes back to the panel.
+func (m *Model) side(close func()) {
 	ui.Column().Style(s.Width(150), s.Padding(8, 6), s.Gap(4),
 		s.Background(m.color(func(l look.Look) s.Color { return l.Surface })),
 		s.Shadow(func() s.BoxShadow { return s.BoxShadow{X: 1, Y: 1, Color: m.Look.Get().EdgeK, Inset: true} }),
 	).Children(func() {
-		for i, name := range Sections {
+		for i, name := range m.pages() {
 			on := func() bool { return m.Section.Get() == i }
 			row := ui.Text(name).Label(name).
 				Style(mono(11, s.Semibold), s.LetterSpacing(0.6), s.Padding(4, 8), s.Cursor(s.CursorPointer),
@@ -99,6 +111,10 @@ func (m *Model) side() {
 				}).
 				OnClick(func() { m.Section.Set(i) })
 			repaint(row, func() { on(); m.Look.Get() })
+		}
+		if m.Phone {
+			ui.Spacer()
+			m.button("← PANEL", "BACK", func() bool { return false }, false, close)
 		}
 	})
 }
@@ -204,6 +220,38 @@ func (m *Model) visitorPage() {
 			}
 		})
 	})
+}
+
+// pushPage shows the token the admin's server sends this phone's pushes to, in eights so that a narrow page wraps it,
+// and a key that copies it whole.
+func (m *Model) pushPage() {
+	c := ui.Current()
+	m.heading("DEVICE TOKEN")
+	ui.Dynamic(func() {
+		p := m.Push.Get()
+		switch {
+		case p.Token != "":
+			m.note(eights(p.Token))
+			ui.Row().Children(func() {
+				m.button("COPY", "COPY TOKEN", func() bool { return false }, false, func() { c.WriteClipboard(p.Token) })
+			})
+		case p.Err != "":
+			m.note("NO TOKEN: " + p.Err)
+		default:
+			m.note("ASKING IOS FOR ONE…")
+		}
+	})
+}
+
+func eights(t string) string {
+	var b strings.Builder
+	for i := 0; i < len(t); i += 8 {
+		if i > 0 {
+			b.WriteByte(' ')
+		}
+		b.WriteString(t[i:min(i+8, len(t))])
+	}
+	return b.String()
 }
 
 func (m *Model) updatesPage() {

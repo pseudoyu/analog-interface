@@ -491,6 +491,11 @@ func corners(p *ui.Painter, r ui.Rect, c s.Color) {
 func (m *Model) controls() {
 	ui.Row().Style(s.Gap(4), s.Align(s.Center)).Children(func() {
 		m.key("OPEN SITE ↗", func() bool { return false }, func() { m.Do.Open(site.Origin) })
+		if m.Phone {
+			ui.Spacer()
+			m.key("SET", func() bool { return false }, func() { m.Do.Settings() })
+			return
+		}
 		m.key("DESK", func() bool { return false }, func() { m.Do.Desk() })
 		ui.Spacer()
 		ui.Text("⌥⌘M").Label("Shortcut ⌥⌘M").Style(mono(10, s.Semibold), s.Height(24), s.PaddingX(8), s.Align(s.Center),

@@ -120,6 +120,60 @@ func TestLookFor(t *testing.T) {
 	}
 }
 
+func TestPushPageOnThePhone(t *testing.T) {
+	const token = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+	m, _ := model(t)
+	m.Phone = true
+	back := 0
+	tt := ui.NewTester(m.SettingsView(func() { back++ }), 393, 760)
+	if err := tt.Click("PUSH"); err != nil {
+		t.Fatal(err)
+	}
+	if !tt.HasText("ASKING IOS FOR ONE…") {
+		t.Errorf("before a token %q", tt.Texts())
+	}
+	m.Push.Set(Push{Err: "no valid aps-environment entitlement"})
+	tt.Frame()
+	if !tt.HasText("NO TOKEN: no valid aps-environment entitlement") {
+		t.Errorf("refused %q", tt.Texts())
+	}
+	m.Push.Set(Push{Token: token})
+	tt.Frame()
+	if !tt.HasText("01234567 89abcdef 01234567 89abcdef 01234567 89abcdef 01234567 89abcdef") {
+		t.Errorf("with a token %q", tt.Texts())
+	}
+	if err := tt.Click("COPY TOKEN"); err != nil {
+		t.Fatal(err)
+	}
+	if got := tt.Clipboard(); got != token {
+		t.Errorf("copied %q", got)
+	}
+	if err := tt.Click("BACK"); err != nil || back != 1 {
+		t.Errorf("back %d, %v", back, err)
+	}
+}
+
+func TestTheMacHasNoPushPage(t *testing.T) {
+	tt, _, _ := settingsView(t)
+	if err := tt.Click("PUSH"); err == nil {
+		t.Error("the Mac's settings have a PUSH page")
+	}
+}
+
+func TestThePhonesPanelOpensSettings(t *testing.T) {
+	m, _ := model(t)
+	m.Phone = true
+	set := 0
+	m.Do.Desk, m.Do.Power, m.Do.Settings = nil, nil, func() { set++ }
+	tt := ui.NewTester(m.Panel(func() {}), 393, 760)
+	if err := tt.Click("SET"); err != nil || set != 1 {
+		t.Errorf("set %d, %v", set, err)
+	}
+	if tt.Click("DESK") == nil || tt.Click("PWR") == nil {
+		t.Error("the phone's panel has the Mac's DESK or PWR")
+	}
+}
+
 func settingsView(t *testing.T) (*ui.Tester, *Model, *opened) {
 	t.Helper()
 	m, o := model(t)

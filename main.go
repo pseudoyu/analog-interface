@@ -1,3 +1,5 @@
+//go:build !ios
+
 // Analog Interface is the Machine of www.pseudoyu.com in the menu bar: a square that counts the admin's running agents,
 // under it a small CRT on the same four channels as the site, and the same CRT bigger on the desk.
 package main

@@ -78,7 +78,12 @@ type Actions struct {
 	Forget func()
 	// Update looks for a newer version
 	Update func()
+	// Settings opens the settings from the panel, on the phone, which has no menu to open them from
+	Settings func()
 }
+
+// Push is the phone's line for pushes: the Token the admin's server sends them to, or Err, why iOS gave none.
+type Push struct{ Token, Err string }
 
 // Model is everything the panel and the desk show. Signals are read and written on the main thread only.
 type Model struct {
@@ -105,7 +110,11 @@ type Model struct {
 	// Version is the app's, for UPDATES; Updates is what the last look for a newer one found
 	Version string
 	Updates *ui.Signal[string]
-	Do      Actions
+	// Phone is the Machine on a phone: one window, so the panel has a key for the settings, the settings one back to
+	// the panel, and a PUSH page that shows Push
+	Phone bool
+	Push  *ui.Signal[Push]
+	Do    Actions
 
 	asking context.CancelFunc
 }
@@ -132,6 +141,7 @@ func NewModel(now time.Time, l look.Look, v Visitor, do Actions) *Model {
 		Glass:      ui.NewSignal(true),
 		Degaussing: ui.NewSignal(false),
 		Updates:    ui.NewSignal(""),
+		Push:       ui.NewSignal(Push{}),
 		Do:         do,
 	}
 }

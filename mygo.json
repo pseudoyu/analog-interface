@@ -9,5 +9,11 @@
   "macos": {
     "minimumSystemVersion": "13.0",
     "infoPlist": { "LSUIElement": true }
+  },
+  "ios": {
+    "minimumSystemVersion": "17.0",
+    "team": "R7CUN2Q36A",
+    "orientations": ["portrait", "landscape"],
+    "launchScreen": { "background": "#111111" }
   }
 }
