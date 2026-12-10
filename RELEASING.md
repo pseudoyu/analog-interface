@@ -16,6 +16,15 @@ the disk image as the run's artifact. It uploads nothing to a release.
 To put out a version by hand: bump `version` in mygo.json, commit, tag, push the tag, download the run's artifact,
 create the GitHub release and attach the dmg. The /machine page links to `releases/latest`.
 
+## iPhone: TestFlight
+
+The iOS app goes to TestFlight under Lyratech's team (RF2W9WTWCQ). Xcode Cloud runs a workflow only on an Xcode
+project's scheme, so `xcode-cloud/` holds a project that builds nothing of ours; its `ci_scripts/ci_post_clone.sh`
+builds the Go app with `mygo build -platform ios`, signs it with the App Store profile "Analog Interface App Store" and
+uploads it with `mygo publish -platform ios`. The workflow builds `main` and gives the script ASC_KEY_ID,
+ASC_ISSUER_ID, and as secrets ASC_KEY_P8, DIST_P12_BASE64 and DIST_P12_PASSWORD; none of them is in this repository.
+Xcode Cloud's build number is the app's.
+
 ## Later: signed, notarized, updating itself
 
 Each of these waits for a decision:

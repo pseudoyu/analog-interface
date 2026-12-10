@@ -12,8 +12,9 @@
   },
   "ios": {
     "minimumSystemVersion": "17.0",
-    "team": "R7CUN2Q36A",
+    "team": "RF2W9WTWCQ",
     "orientations": ["portrait", "landscape"],
-    "launchScreen": { "background": "#111111" }
+    "launchScreen": { "background": "#111111" },
+    "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
   }
 }
