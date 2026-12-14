@@ -28,7 +28,10 @@ echo "Go, as go.mod asks"
 go_version=$(awk '$1 == "go" { print $2 }' $repo/go.mod)
 arch=$(uname -m)
 [[ $arch == x86_64 ]] && arch=amd64
-curl -fsSL https://go.dev/dl/go$go_version.darwin-$arch.tar.gz | tar -xz -C $work
+# Xcode Cloud's link to go.dev drops: a reset after 1 s and an HTTP/2 framing error after 3 min on 2026-12-15.
+# HTTP/1.1, retries, and a file rather than a pipe, so a retry never feeds tar half an archive.
+curl -fsSL --http1.1 --retry 5 --retry-all-errors --retry-delay 5 -o $work/go.tar.gz https://go.dev/dl/go$go_version.darwin-$arch.tar.gz
+tar -xzf $work/go.tar.gz -C $work
 export PATH=$work/go/bin:$PATH GOTOOLCHAIN=local
 go version
 
