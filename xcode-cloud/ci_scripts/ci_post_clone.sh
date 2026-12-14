@@ -39,6 +39,9 @@ security set-keychain-settings -lut 3600 $kc
 security unlock-keychain -p $password $kc
 print -rn -- ${DIST_P12_BASE64//[[:space:]]/} | base64 --decode > $work/dist.p12
 security import $work/dist.p12 -k $kc -P "$DIST_P12_PASSWORD" -T /usr/bin/codesign >/dev/null
+# Apple's intermediate the certificate is issued by: a Mac with only the old one finds no valid identity
+curl -fsSL https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer -o $work/wwdr-g3.cer
+security import $work/wwdr-g3.cer -k $kc >/dev/null
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k $password $kc >/dev/null
 security list-keychains -d user -s $kc $searched
 security find-identity -v -p codesigning $kc | grep 'Apple Distribution' >/dev/null
